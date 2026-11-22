@@ -2,29 +2,33 @@ const http = require("http");
 const fs = require("fs");
 const port = Number(process.env.PORT) || 3000;
 
-const server = http.createServer((req, res)=> {
+const server = http.createServer((req, res) => {
     console.log('요청 생성');
     console.log(req.method);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
 
-    // res.setHeader("content-Type", "text/plain");
+    const method = req.method;
+    const url = req.url.split('?')[0];
 
-    // res.write("hello node");
-    // res.end();
-    // res.setHeader('content-Type', 'text/html');
-    // const readStream = fs.createReadStream(__dirname + "/index.html", "utf8");
-    // readStream.pipe(res);
-    const {method, url} = req;
-    if (method == 'GET' && url == "/home"){
+    if (method === 'GET' && url === '/') {
         res.statusCode = 200;
-        res.end('HOME')
-    } else if (method == 'GET' && url == '/about'){
-        res.statusCode == 200;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        const readStream = fs.createReadStream(__dirname + '/index.html');
+        readStream.on('error', () => {
+            res.statusCode = 500;
+            res.end('파일을 읽을 수 없습니다.');
+        });
+        readStream.pipe(res);
+    } else if (method === 'GET' && url === '/home') {
+        res.statusCode = 200;
+        res.end('HOME');
+    } else if (method === 'GET' && url === '/about') {
+        res.statusCode = 200;
         res.end('ABOUT');
     } else {
         res.statusCode = 404;
         res.end('not found');
     }
-        
 });
 
 server.listen(port, "0.0.0.0", () => {
