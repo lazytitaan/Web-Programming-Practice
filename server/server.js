@@ -1,6 +1,9 @@
 const http = require("http");
 const fs = require("fs");
-const port = Number(process.env.PORT) || 3000;
+const parsedPort = Number(process.env.PORT);
+const port = process.env.PORT !== undefined && process.env.PORT !== '' && !Number.isNaN(parsedPort)
+    ? parsedPort
+    : 3000;
 
 const server = http.createServer((req, res) => {
     console.log('요청 생성');
@@ -31,6 +34,10 @@ const server = http.createServer((req, res) => {
     }
 });
 
-server.listen(port, "0.0.0.0", () => {
-    console.log(`${port}번 포트에서 서버 실행 중`);
-});
+if (require.main === module) {
+    server.listen(port, "0.0.0.0", () => {
+        console.log(`${port}번 포트에서 서버 실행 중`);
+    });
+}
+
+module.exports = server;

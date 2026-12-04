@@ -1,7 +1,10 @@
 const express = require('express');
 const path = require('path');
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+const parsedPort = Number(process.env.PORT);
+const PORT = process.env.PORT !== undefined && process.env.PORT !== '' && !Number.isNaN(parsedPort)
+    ? parsedPort
+    : 3000;
 
 // HTML 파일 전송
 app.get('/', (req, res) => {
@@ -55,6 +58,10 @@ app.delete('/users/:id', (req, res) => {
     res.send(`${req.params.id} 사용자 정보 삭제 요청`);
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`${PORT} 포트로 서버 실행`);
-});
+if (require.main === module) {
+    app.listen(PORT, '0.0.0.0', () => {
+        console.log(`${PORT} 포트로 서버 실행`);
+    });
+}
+
+module.exports = app;
